@@ -1,11 +1,27 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { CATEGORY, colorsFor } from '../diagram/confidence'
+import { texterApi } from '../services/texterApi'
 
 const props = defineProps({
   element: { type: Object, default: null },
   /** Facts { id, statement, sentenceIds } of the model */
-  facts: { type: Array, default: () => [] }
+  facts: { type: Array, default: () => [] },
+  /** The chat, for the messages that changed the element */
+  chat: { type: Array, default: () => [] }
+})
+
+const fromChat = computed(() =>
+  (props.element?.chatIds ?? []).map((id) => ({ id, text: props.chat.find((m) => m.role === 'user' && m.id === id)?.text ?? '' }))
+)
+
+// The heuristic catalog (HE1, ..., HN6), loaded once; a rationale cites the codes it applied.
+const catalog = ref(new Map())
+texterApi.heuristics().then((list) => (catalog.value = new Map(list.map((h) => [h.code, h])))).catch(() => {})
+
+const heuristics = computed(() => {
+  const codes = (props.element?.rationale ?? '').toUpperCase().match(/\bH[EARKN]\d+\b/g) ?? []
+  return [...new Set(codes)].map((code) => catalog.value.get(code)).filter(Boolean)
 })
 
 const KIND = {
@@ -58,6 +74,9 @@ const decisionWithoutFacts = computed(() => {
         <span class="badge" :style="{ background: colors.fill, color: colors.text, borderColor: colors.stroke }">
           {{ colors.label }} · {{ CATEGORY[element.confidence] ?? element.confidence }}
         </span>
+        <span v-if="element.runs" class="agreement" :class="{ partial: element.support < element.runs }" :title="'Found by ' + element.support + ' of ' + element.runs + ' merged runs'">
+          {{ element.support }}/{{ element.runs }} runs
+        </span>
         <span v-for="id in element.sentenceIds" :key="id" class="sentence">{{ id }}</span>
       </div>
       <p v-if="element.category === 'mapping' || element.category === 'identifying'" :class="element.isAssumed ? 'warning' : 'rationale'">
@@ -66,6 +85,9 @@ const decisionWithoutFacts = computed(() => {
           : 'The bounds of this mapping are stated in the text. The facts below are those of the relationship.' }}
       </p>
       <p v-if="element.rationale" class="rationale">{{ element.rationale }}</p>
+      <ul v-if="heuristics.length" class="heuristics">
+        <li v-for="h in heuristics" :key="h.code"><b>{{ h.code }}</b> <span class="muted">{{ h.group }}:</span> {{ h.text }}</li>
+      </ul>
       <ul v-if="citedFacts.length" class="facts">
         <li v-for="fact in citedFacts" :key="(fact.decision ?? '') + fact.id">
           <b>{{ fact.id }}</b>
@@ -74,7 +96,12 @@ const decisionWithoutFacts = computed(() => {
           <span class="muted">({{ fact.sentenceIds.join(', ') }})</span>
         </li>
       </ul>
-      <p v-if="!element.factIds.length" class="warning">No fact from the requirements supports it (assumed).</p>
+      <p v-if="fromChat.length" class="rationale">
+        Changed in the chat:
+        <span v-for="m in fromChat" :key="m.id"><b>{{ m.id }}</b> “{{ m.text }}” </span>
+      </p>
+      <p v-else-if="element.confidence === 'Edited'" class="rationale">Not extracted from the text: the modeler added or changed it in ERLD.</p>
+      <p v-else-if="!element.factIds.length" class="warning">No fact from the requirements supports it (assumed).</p>
       <p v-else-if="!element.spans.length" class="warning">Not attributed to any part of the requirements.</p>
       <p v-if="decisionWithoutFacts" class="warning">No fact supports the {{ decisionWithoutFacts.toLowerCase() }} decision.</p>
     </template>
@@ -83,6 +110,35 @@ const decisionWithoutFacts = computed(() => {
 </template>
 
 <style scoped>
+.heuristics {
+  margin: 4px 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.heuristics b {
+  display: inline-block;
+  min-width: 34px;
+  padding: 0 4px;
+  margin-right: 4px;
+  border-radius: 4px;
+  background: #eef0f7;
+  color: #3b4a7a;
+  font-size: 11px;
+  text-align: center;
+}
+.agreement {
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  border: 1px solid #2f9e44;
+  color: #1e6b2e;
+}
+.agreement.partial {
+  border-color: #e0a800;
+  color: #7a5c00;
+}
 .details {
   min-height: 64px;
   font-size: 14px;

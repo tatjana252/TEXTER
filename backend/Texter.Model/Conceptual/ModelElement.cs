@@ -23,5 +23,14 @@ namespace Texter.Model.Conceptual
 
         /// <summary>Why the element takes this form (with the heuristic code); empty when it is stated outright.</summary>
         public string Rationale { get; set; } = string.Empty;
+
+        /// <summary>Chat messages (C1, C2, ...) of the modeler that added or changed the element.</summary>
+        public List<string> ChatMessageIds { get; set; } = new();
+
+        /// <summary>When several extraction runs were merged: in how many of them the element was found.</summary>
+        public int? Support { get; set; }
+
+        /// <summary>When several extraction runs were merged: how many there were.</summary>
+        public int? Runs { get; set; }
     }
 }

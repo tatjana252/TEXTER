@@ -102,7 +102,10 @@ namespace Texter.Logic.Diagram
             Spans = element.Spans,
             Confidence = element.Confidence,
             ConfidenceLevel = element.ConfidenceLevel,
-            Rationale = element.Rationale
+            Rationale = element.Rationale,
+            ChatIds = element.ChatMessageIds,
+            Support = element.Support,
+            Runs = element.Runs
         };
     }
 }

@@ -1,0 +1,4 @@
+{
+ "erlq": "from m in Member\nselect m.name, card(m.loan) as loans\norder by loans desc",
+ "explanation": "Returns each member's name and how many loans they have."
+}

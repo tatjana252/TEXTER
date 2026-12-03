@@ -37,6 +37,18 @@ namespace Texter.Api.Dto
         public string Query { get; set; } = default!;
     }
 
+    public class ErlqAskRequest : ErlqModelRequest
+    {
+        /// <summary>The question in natural language.</summary>
+        [Required, MinLength(3), MaxLength(2000)]
+        public string Question { get; set; } = default!;
+    }
+
+    /// <param name="Erlq">The query the LLM wrote for the question.</param>
+    /// <param name="Attempts">How many times the LLM wrote it (it fixes its own translation errors).</param>
+    /// <param name="Run">The query translated and run, as for a typed query.</param>
+    public record ErlqAskResponse(string Erlq, string Explanation, int Attempts, ErlqRunResponse Run);
+
     public class ErlqTableRequest : ErlqModelRequest
     {
         [Required]

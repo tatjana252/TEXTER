@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "erlq",
+    "explanation"
+  ],
+  "properties": {
+    "erlq": {
+      "type": "string",
+      "description": "One ERLQ query, without a trailing semicolon."
+    },
+    "explanation": {
+      "type": "string",
+      "description": "One short sentence in the language of the question."
+    }
+  }
+}

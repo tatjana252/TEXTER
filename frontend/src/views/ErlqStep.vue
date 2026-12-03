@@ -87,6 +87,22 @@ async function run() {
   })
 }
 
+// A question in natural language: the LLM writes the ERLQ, TEXTER translates and runs it.
+const question = ref('')
+const asked = ref(null) // { question, explanation, attempts }
+
+async function ask() {
+  const q = question.value.trim()
+  if (!q) return
+  await call('ask', async () => {
+    const answer = await texterApi.erlqAsk(props.erldCode, store.value, q, targetOrNull())
+    query.value = answer.erlq
+    result.value = answer.run
+    asked.value = { question: q, explanation: answer.explanation, attempts: answer.attempts }
+    tab.value = 'result'
+  })
+}
+
 async function showTable() {
   if (!table.value) return
   await call('table', async () => {
@@ -122,6 +138,14 @@ function openData() {
 <template>
   <main class="two-panels">
     <section class="panel">
+      <form class="ask" @submit.prevent="ask">
+        <input v-model="question" maxlength="2000" placeholder="Ask in your own words, e.g. all books and how many copies each has" :disabled="busy === 'ask'" />
+        <button class="primary" type="submit" :disabled="busy === 'ask' || !question.trim()">{{ busy === 'ask' ? 'Writing ERLQ…' : 'Ask' }}</button>
+      </form>
+      <p v-if="asked" class="asked">
+        <b>“{{ asked.question }}”</b> – {{ asked.explanation }}
+        <span v-if="asked.attempts > 1" class="muted">(the LLM fixed its query {{ asked.attempts - 1 }} time(s))</span>
+      </p>
       <div class="toolbar">
         <h2>ERLQ</h2>
         <select v-if="database?.examples.length" class="examples" @change="query = $event.target.value; $event.target.selectedIndex = 0">
@@ -251,6 +275,27 @@ function openData() {
   height: 180px;
   flex: none;
 }
+.ask {
+  display: flex;
+  gap: 8px;
+}
+.ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+}
+.asked {
+  margin: 0;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #e5effd;
+  color: #1d4a94;
+}
 .examples {
   /* Shrinks first, so that Run stays inside the panel on narrow screens. */
   flex: 0 1 320px;
@@ -294,6 +339,8 @@ pre {
   border-radius: 8px;
   background: #f6f7f9;
   font: 12.5px/1.55 ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
   white-space: pre;
 }
 .connection {

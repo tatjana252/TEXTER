@@ -77,6 +77,9 @@ defineExpose({ goToLine })
   overflow: hidden;
   background: white;
   font: 13px/21px ui-monospace, 'Cascadia Code', Consolas, monospace;
+  /* Code shows exactly what is typed: no ligatures (Cascadia Code draws -> and <-> as single arrows). */
+  font-variant-ligatures: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
 }
 .gutter {
   padding: 12px 8px;
@@ -100,6 +103,8 @@ textarea {
   outline: none;
   resize: none;
   font: inherit;
+  font-variant-ligatures: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
   color: var(--text);
   white-space: pre;
   tab-size: 4;

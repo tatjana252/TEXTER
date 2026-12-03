@@ -34,6 +34,10 @@ namespace Texter.Erl.Semantics
     {
         public Annotations() : base(StringComparer.OrdinalIgnoreCase) { }
 
+        /// <summary>Character range of the annotations in the source (inclusive), or -1 when there are none.</summary>
+        public int Start { get; set; } = -1;
+        public int End { get; set; } = -1;
+
         /// <summary>The TEXTER attribution as written in ERLD: "@source(S1, S2) @confidence(stated)", or empty.</summary>
         public string Attribution =>
             string.Join(" ", new[] { "source", "confidence" }

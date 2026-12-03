@@ -22,6 +22,7 @@ button {
   background: white;
   color: var(--text);
   cursor: pointer;
+  white-space: nowrap;
 }
 button:disabled {
   opacity: 0.5;
@@ -52,11 +53,14 @@ button.link {
   flex-direction: column;
   gap: 10px;
   min-height: 0;
+  /* A grid item never grows past its column: a long toolbar wraps instead of covering the other panel. */
+  min-width: 0;
 }
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   min-height: 34px;
 }
 .toolbar h2 {
@@ -74,6 +78,25 @@ button.link {
 @media (max-width: 900px) {
   .two-panels {
     grid-template-columns: 1fr;
-    grid-template-rows: 40vh 70vh;
+    /* The left panel holds the requirements and the chat below them: tall enough for both. */
+    grid-template-rows: minmax(75vh, auto) 70vh;
   }
+}
+
+/* Element details floating over a diagram (it does not take space from it). */
+.details-overlay {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 5;
+  width: min(480px, calc(100% - 20px));
+  max-height: 55%;
+  overflow: auto;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(20, 24, 31, 0.14);
+  /* Lets the mouse through to the nodes underneath. */
+  pointer-events: none;
 }

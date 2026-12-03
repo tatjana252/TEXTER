@@ -10,6 +10,9 @@ namespace Texter.Model.Conceptual
         Inferred,
 
         /// <summary>No fact supports it; added by modeling convention.</summary>
-        Assumed
+        Assumed,
+
+        /// <summary>Added or changed by the modeler in ERLD (step 2), not extracted from the text.</summary>
+        Edited
     }
 }

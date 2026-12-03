@@ -22,6 +22,8 @@
     <EmbeddedResource Include="Extraction\Resources\**" />
     <EmbeddedResource Include="Sandbox\Resources\**" />
     <EmbeddedResource Include="Mongo\Resources\**" />
+    <EmbeddedResource Include="Refinement\Resources\**" />
+    <EmbeddedResource Include="Query\Resources\**" />
   </ItemGroup>
 
   <ItemGroup>

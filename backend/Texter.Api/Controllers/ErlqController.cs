@@ -73,16 +73,42 @@ namespace Texter.Api.Controllers
             }
         }
 
+        /// <summary>
+        /// A question in natural language -> ERLQ (written by the LLM, checked by TEXTER's translator) -> run, as for a
+        /// typed query: the answer shows the ERLQ, the code for the chosen store and the rows.
+        /// </summary>
+        [HttpPost("ask")]
+        public async Task<ActionResult<ErlqAskResponse>> Ask(ErlqAskRequest request, [FromServices] Texter.Logic.Query.ErlqAssistant assistant, CancellationToken ct)
+        {
+            if (Model(request.Code, out var model, out var ddl) is { } invalid) return invalid;
+            try
+            {
+                var answer = await assistant.AskAsync(model!, ddl.Map, request.IsMongo, request.Question, ct);
+                var run = answer.Errors.Count > 0
+                    ? new ErlqRunResponse(null, new(), new(), false, answer.Errors, null)
+                    : await RunQuery(request, model!, ddl, answer.Erlq, ct);
+                return new ErlqAskResponse(answer.Erlq, answer.Explanation, answer.Attempts, run);
+            }
+            catch (LlmException e)
+            {
+                return Problem(e.Message, statusCode: StatusCodes.Status502BadGateway, title: "LLM error");
+            }
+        }
+
         /// <summary>ERLQ -> T-SQL or aggregation pipeline -> rows. Translation errors have line and column.</summary>
         [HttpPost("run")]
         public async Task<ActionResult<ErlqRunResponse>> Run(ErlqRunRequest request, CancellationToken ct)
         {
             if (Model(request.Code, out var model, out var ddl) is { } invalid) return invalid;
+            return await RunQuery(request, model!, ddl, request.Query, ct);
+        }
 
+        private async Task<ErlqRunResponse> RunQuery(ErlqModelRequest request, ErldModel model, SqlServerDdlGenerator.DdlResult ddl, string erlq, CancellationToken ct)
+        {
             if (request.IsMongo)
             {
-                var schema = MongoSchemaGenerator.Generate(model!);
-                var mongoTranslation = ErlqMongoTranslator.Translate(request.Query, model!, schema.Map);
+                var schema = MongoSchemaGenerator.Generate(model);
+                var mongoTranslation = ErlqMongoTranslator.Translate(erlq, model, schema.Map);
                 if (mongoTranslation.Query is not { } query) return new ErlqRunResponse(null, new(), new(), false, mongoTranslation.Errors, null);
                 var columns = query.Columns.Select(c => c.Header).ToList();
                 try
@@ -96,7 +122,7 @@ namespace Texter.Api.Controllers
                 }
             }
 
-            var translation = ErlqTranslator.Translate(request.Query, model!, ddl.Map);
+            var translation = ErlqTranslator.Translate(erlq, model, ddl.Map);
             if (translation.Sql is null) return new ErlqRunResponse(null, new(), new(), false, translation.Errors, null);
             try
             {

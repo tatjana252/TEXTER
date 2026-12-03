@@ -38,6 +38,17 @@ namespace Texter.Model.GoJs
         [JsonPropertyName("rationale")]
         public string Rationale { get; set; } = string.Empty;
 
+        /// <summary>Chat messages of the modeler that added or changed the element.</summary>
+        [JsonPropertyName("chatIds")]
+        public List<string> ChatIds { get; set; } = new();
+
+        /// <summary>Merged runs: in how many of the <see cref="Runs"/> runs the element was found.</summary>
+        [JsonPropertyName("support")]
+        public int? Support { get; set; }
+
+        [JsonPropertyName("runs")]
+        public int? Runs { get; set; }
+
         // Attribute
         [JsonPropertyName("isIdentifier")]
         public bool IsIdentifier { get; set; }

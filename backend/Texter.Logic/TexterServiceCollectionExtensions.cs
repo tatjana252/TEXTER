@@ -17,6 +17,7 @@ namespace Texter.Logic
             services.Configure<SandboxOptions>(configuration.GetSection(SandboxOptions.SectionName));
             services.Configure<DeployOptions>(configuration.GetSection(DeployOptions.SectionName));
             services.Configure<MongoOptions>(configuration.GetSection(MongoOptions.SectionName));
+            services.Configure<Projects.ProjectOptions>(configuration.GetSection(Projects.ProjectOptions.SectionName));
 
             var provider = configuration.GetSection(LlmOptions.SectionName)[nameof(LlmOptions.Provider)];
             if (string.Equals(provider, "Fake", StringComparison.OrdinalIgnoreCase))
@@ -27,9 +28,12 @@ namespace Texter.Logic
             services.AddSingleton<ConfidenceClassifier>();
 
             services.AddScoped<IConceptualModelExtractor, LlmConceptualModelExtractor>();
+            services.AddScoped<Refinement.ModelRefiner>();
+            services.AddScoped<Query.ErlqAssistant>();
             services.AddSingleton<SandboxDatabase>();
             services.AddSingleton<DatabaseDeployer>();
             services.AddSingleton<MongoStore>();
+            services.AddSingleton<Projects.ProjectStore>();
             services.AddScoped<MongoSampleDataGenerator>();
             services.AddScoped<SampleDataGenerator>();
             return services;

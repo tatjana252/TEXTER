@@ -79,6 +79,15 @@ atributi, uloge, `boundsStated`, disjoint/total za IS-A, napomene).
 - `ERLCommon.g4` (izrazi, imena, leksika) je rekonstruisan na osnovu ERLD gramatike i primera
   `Samples/preduzece.erld`, koji se parsira bez grešaka – zameniti originalom ako se razlikuje.
 
+### Izmene u ERLD-u: dijagram i tekst prate model
+
+- **Diagram from ERLD** (levo u koraku 2) crta dijagram iz (izmenjenog) ERLD-a. Element koji je ostao isti (isti naziv,
+  iste anotacije) zadržava atribuciju iz koraka 1; dodat ili izmenjen element je plav („Edited in ERLD“,
+  `ConfidenceCategory.Edited`). Dijagram se ne menja direktno (brisanje/kopiranje je isključeno).
+- **Add to requirements** za svaki plavi element dodaje šablonsku rečenicu na kraj teksta (S13, S14, …; srpski
+  latinicom/ćirilicom ili engleski, prema jeziku teksta) i u ERLD upisuje `@source(Sn) @confidence(edited)`, pa je
+  element ponovo sledljiv do teksta, a i dalje označen kao izmena modelara. Bez LLM-a: rečenice su predvidljive.
+
 ## Korak 3: ERLD → DDL (SQL Server)
 
 DDL se pravi iz ERLD koda (sa ručnim izmenama iz koraka 2): parser → `ErldModelBuilder` (semantička analiza) →
@@ -168,6 +177,44 @@ ili `$lookup` + `$unwind`, navigacija `$lookup` po referenci, kolekcije u `card`
 sa pod-pipeline-om (kao korelisani podupit), ugnežđeni nizovi ulaze kroz `$documents`, `group by` je `$group`,
 tekst upoređen sa datumom pretvara se u datum. Probne podatke i ovde piše LLM, uz JSON šemu izvedenu iz
 validatora; testovi izvršavaju iste upite nad istim podacima kao za SQL Server i porede rezultate.
+
+## Razgovor sa modelom (korak 1)
+
+Ispod dijagrama modelar piše šta treba promeniti („Copy nije slab objekat“, „dodaj izdavača“). LLM
+(`ModelRefiner`, prompt `Refinement/Resources/model-refinement.system.md`) vraća **operacije** (dodaj/izmeni/ukloni
+entitet, atribut, vezu, specijalizaciju), a `ModelEditor` ih primenjuje deterministički na kopiju modela: ono što
+poruka ne imenuje ostaje netaknuto, sa svojom atribucijom. Predlog je plav na dijagramu dok se ne prihvati ili odbaci;
+izmenjeni elementi pamte poruku (C1, C2, …). Razgovor se čuva sa projektom.
+
+Modelar može i da **pita zašto** je nešto tako („Zašto je Copy slab objekat?“, ili izabere element na dijagramu i pita
+„Zašto je ovo ovako?“). LLM tada ne menja model: uz model dobija i činjenice (F1, F2, …) i za svaki element osnovu
+(stated / inferred / assumed / edited), citirane činjenice, rečenice i obrazloženje, pa odgovara pozivajući se na njih i,
+ako mu izbor izgleda slabo, kaže šta modelar može da zatraži. Na pitanje „koje heuristike si primenio?“ (za element ili
+ceo model) navodi heuristike koje obrazloženja citiraju (HN6, HK1, …), sa kratkim opisom; heuristiku koju obrazloženje
+ne navodi može da doda samo kao svoje čitanje. Katalog heuristika (`Extraction/Heuristics.cs`, `GET
+/api/conceptualmodel/heuristics`) čita se iz odeljka „# Heuristics“ prompta za ekstrakciju, a detalji elementa na
+dijagramu prikazuju citirane heuristike sa opisom. Na pitanje ćirilicom odgovor je ćirilicom (`SerbianScript`;
+imena elemenata, oznake S/F i citati ostaju kako jesu).
+
+### Pitanja prirodnim jezikom
+
+Polje **Ask** iznad ERLQ editora: pitanje („vrati mi sve knjige i broj primeraka“) LLM prevodi u ERLQ
+(`ErlqAssistant`, prompt `Query/Resources/erlq-question.system.md`). LLM vidi model kao entitete, atribute i uloge po
+kojima ERLQ navigira, plus primere upita za taj model. Upit mora da prođe TEXTER-ov prevodilac za izabrano skladište;
+ako ne prođe, LLM dobija greške i ispravlja ga (najviše 3 pokušaja). Zatim se izvršava kao ručno napisan upit:
+vide se ERLQ, T-SQL ili pipeline i rezultati.
+
+## Projekti (čuvanje rada)
+
+Dugmad **Save… / Open… / New** u zaglavlju. Projekat se čuva u MongoDB-u (baza `texter` na serveru iz
+`Mongo:ConnectionString`; naziv baze: `Projects:Database`):
+
+- `projects` – jedan dokument po projektu (naziv, datumi, broj verzija);
+- `project_versions` – jedna nepromenljiva verzija po čuvanju: tekst, izdvojeni model (činjenice, atribucija),
+  raspored dijagrama, ERLD, DDL (sa bazom kreiranom u koraku 3) i ERLQ upit.
+
+Otvaranje vraća sve bez ponovnog poziva LLM-a, u koraku u kome je rad sačuvan; može se otvoriti i starija verzija.
+Pošto je stanje dokument, nad verzijama se mogu pisati upiti (npr. nivoi sigurnosti elemenata po projektima).
 
 ## Pokretanje
 

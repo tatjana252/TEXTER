@@ -506,7 +506,11 @@ namespace Texter.Erl.Semantics
         {
             var result = new Annotations();
             foreach (var a in annotations)
+            {
                 result[Name(a.name())] = a.annotationArg().Select(arg => arg.literal() is { } l ? Unquote(l.GetText()) : Name(arg.name())).ToList();
+                if (result.Start < 0) result.Start = a.Start.StartIndex;
+                result.End = a.Stop?.StopIndex ?? a.Start.StopIndex;
+            }
             return result;
         }
 

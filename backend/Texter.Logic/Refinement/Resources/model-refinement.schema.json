@@ -1,0 +1,229 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reply",
+    "operations"
+  ],
+  "properties": {
+    "reply": {
+      "type": "string",
+      "description": "One to three short sentences in the modeler's language: what changed and what was assumed."
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op",
+          "element",
+          "owner",
+          "name",
+          "displayName",
+          "type",
+          "length",
+          "isIdentifier",
+          "isMultivalued",
+          "isOptional",
+          "target",
+          "isWeak",
+          "ownerEntity",
+          "fromEntity",
+          "toEntity",
+          "lower1",
+          "upper1",
+          "lower2",
+          "upper2",
+          "role1",
+          "role2",
+          "isAggregation",
+          "isIdentifying",
+          "superEntity",
+          "subEntities",
+          "isDisjoint",
+          "isTotal"
+        ],
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "addEntity",
+              "changeEntity",
+              "removeEntity",
+              "addAttribute",
+              "changeAttribute",
+              "moveAttribute",
+              "removeAttribute",
+              "addRelationship",
+              "changeRelationship",
+              "removeRelationship",
+              "addSpecialization",
+              "changeSpecialization",
+              "removeSpecialization"
+            ]
+          },
+          "element": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "length": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "isIdentifier": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "isMultivalued": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "isOptional": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isWeak": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ownerEntity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fromEntity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "toEntity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lower1": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "upper1": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lower2": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "upper2": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "role1": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role2": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isAggregation": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "isIdentifying": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "superEntity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subEntities": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "isDisjoint": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "isTotal": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

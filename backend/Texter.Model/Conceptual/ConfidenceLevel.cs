@@ -8,6 +8,9 @@ namespace Texter.Model.Conceptual
     {
         Low,
         Medium,
-        High
+        High,
+
+        /// <summary>Added or changed by the modeler in ERLD: not a confidence of the extraction (blue in the UI).</summary>
+        Edited
     }
 }

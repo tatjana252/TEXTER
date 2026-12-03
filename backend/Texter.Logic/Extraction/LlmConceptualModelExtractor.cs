@@ -17,7 +17,7 @@ namespace Texter.Logic.Extraction
     /// </summary>
     public class LlmConceptualModelExtractor : IConceptualModelExtractor
     {
-        private static readonly string SystemPrompt = Resource("pmer-extraction.system.md");
+        internal static readonly string SystemPrompt = Resource("pmer-extraction.system.md");
         private static readonly string Schema = Resource("pmer-extraction.schema.json");
         private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
