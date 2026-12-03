@@ -27,7 +27,7 @@ namespace Texter.Logic
 
             services.AddSingleton<ConfidenceClassifier>();
 
-            services.AddScoped<IConceptualModelExtractor, LlmConceptualModelExtractor>();
+            services.AddScoped<ConceptualModelExtractor>();
             services.AddScoped<Refinement.ModelRefiner>();
             services.AddScoped<Query.ErlqAssistant>();
             services.AddSingleton<SandboxDatabase>();

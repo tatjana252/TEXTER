@@ -15,7 +15,7 @@ namespace Texter.Tests
 
         private static async Task<ExtractionResult> LibraryAsync()
         {
-            var extractor = new LlmConceptualModelExtractor(Llm(), new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
+            var extractor = new ConceptualModelExtractor(Llm(), new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
             return await extractor.ExtractAsync(await File.ReadAllTextAsync(Path.Combine(SamplesDir, "library-requirements.txt")));
         }
 

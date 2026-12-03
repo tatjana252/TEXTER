@@ -22,7 +22,7 @@ namespace Texter.Tests
         private static async Task<string> LibraryErldAsync()
         {
             var llm = new Texter.Logic.Llm.FakeLlmClient(Microsoft.Extensions.Options.Options.Create(new Texter.Logic.Llm.LlmOptions { FakeResponsesDir = Path.Combine(SamplesDir, "fake") }));
-            var extractor = new Texter.Logic.Extraction.LlmConceptualModelExtractor(llm,
+            var extractor = new Texter.Logic.Extraction.ConceptualModelExtractor(llm,
                 new Texter.Logic.Traceability.ConfidenceClassifier(Microsoft.Extensions.Options.Options.Create(new Texter.Logic.Traceability.ConfidenceOptions())));
             var text = await File.ReadAllTextAsync(Path.Combine(SamplesDir, "library-requirements.txt"));
             return Texter.Logic.Erld.ErldGenerator.Generate((await extractor.ExtractAsync(text)).Model, "Library");

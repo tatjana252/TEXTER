@@ -17,7 +17,7 @@ namespace Texter.Tests
         private static async Task<ExtractionResult> ExtractSampleAsync()
         {
             var llm = new FakeLlmClient(Options.Create(new LlmOptions { FakeResponsesDir = Path.Combine(SamplesDir, "fake") }));
-            var extractor = new LlmConceptualModelExtractor(llm, new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
+            var extractor = new ConceptualModelExtractor(llm, new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
             var text = await File.ReadAllTextAsync(Path.Combine(SamplesDir, "library-requirements.txt"));
             return await extractor.ExtractAsync(text);
         }
@@ -119,7 +119,7 @@ namespace Texter.Tests
                   "relationships": [], "generalizations": [], "notes": []
                 }
                 """;
-            var extractor = new LlmConceptualModelExtractor(new CannedLlm(answer), new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
+            var extractor = new ConceptualModelExtractor(new CannedLlm(answer), new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
 
             var result = await extractor.ExtractAsync("An order has lines.");
             var line = result.Model.Entities.Single(e => e.Name == "Line");
@@ -162,7 +162,7 @@ namespace Texter.Tests
                   "generalizations": [], "notes": []
                 }
                 """;
-            var extractor = new LlmConceptualModelExtractor(new CannedLlm(answer), new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
+            var extractor = new ConceptualModelExtractor(new CannedLlm(answer), new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
 
             var result = await extractor.ExtractAsync("A vet examines pets. For each examination the date is recorded. Each examination takes place at one exam spot.");
             var model = result.Model;

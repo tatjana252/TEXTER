@@ -12,7 +12,7 @@ namespace Texter.Logic.Extraction
     /// </summary>
     public static partial class Heuristics
     {
-        public static IReadOnlyList<Heuristic> All { get; } = Parse(LlmConceptualModelExtractor.SystemPrompt);
+        public static IReadOnlyList<Heuristic> All { get; } = Parse(ConceptualModelExtractor.SystemPrompt);
 
         private static readonly Dictionary<string, Heuristic> ByCode = All.ToDictionary(h => h.Code, StringComparer.OrdinalIgnoreCase);
 

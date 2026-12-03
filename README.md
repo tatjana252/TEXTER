@@ -23,7 +23,7 @@ backend/                     .NET 10
     GoJs/                    DTO za GoJS
   Texter.Logic/
     Llm/                     ILlmClient, OpenAiClient (Structured Outputs), FakeLlmClient
-    Extraction/              LlmConceptualModelExtractor - jedan poziv LLM-u
+    Extraction/              ConceptualModelExtractor - jedan poziv LLM-u (i spajanje više pokretanja)
       Resources/             system prompt (.md) i JSON šema odgovora
     Traceability/            SentenceSplitter, ConfidenceClassifier
     Diagram/                 ConvertToDiagram (PMER DER notacija)

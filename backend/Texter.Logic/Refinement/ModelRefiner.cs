@@ -65,9 +65,7 @@ namespace Texter.Logic.Refinement
         /// <summary>The model as compact text: what the LLM needs to name elements and see their structure.</summary>
         public static string Describe(ConceptualModel model)
         {
-            var names = model.Entities.Select(e => (e.Id, e.Name)).Concat(model.Relationships.Select(r => (r.Id, r.Name)))
-                .GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First().Name);
-            string Bounds(Mapping m) => m.ToString();
+            var names = NamesById(model);
             string Attrs(IEnumerable<Model.Conceptual.Attribute> attributes) => string.Join(", ", attributes.Select(a =>
                 $"{(a.IsIdentifier ? "#" : "")}{a.Name}: {a.Type}{(a.Length is { } l ? $"({l})" : "")}{(a.IsMultivalued ? "[]" : "")}{(a.IsOptional ? " optional" : "")}"));
 
@@ -79,7 +77,7 @@ namespace Texter.Logic.Refinement
                 var kind = r.IsAggregation ? "aggregation" : r.IsWeak ? "identifying relationship" : "relationship";
                 var a = names.GetValueOrDefault(r.Mapping1.DomainEntityId, "?");
                 var b = names.GetValueOrDefault(r.Mapping2.DomainEntityId, "?");
-                sb.Append($"{kind} {r.Name}{(r.DisplayName is { } d ? $" (\"{d}\")" : "")}: {a} => {b} {Bounds(r.Mapping1)}, {b} => {a} {Bounds(r.Mapping2)}");
+                sb.Append($"{kind} {r.Name}{(r.DisplayName is { } d ? $" (\"{d}\")" : "")}: {a} => {b} {r.Mapping1}, {b} => {a} {r.Mapping2}");
                 sb.AppendLine(r.Attributes.Count > 0 ? $"; attributes: {Attrs(r.Attributes)}" : "");
             }
             foreach (var g in model.Generalizations)
@@ -90,8 +88,7 @@ namespace Texter.Logic.Refinement
         /// <summary>The facts and, per element, why it is there: what the LLM needs to explain the model.</summary>
         public static string Reasons(ConceptualModel model)
         {
-            var names = model.Entities.Select(e => (e.Id, e.Name)).Concat(model.Relationships.Select(r => (r.Id, r.Name)))
-                .GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First().Name);
+            var names = NamesById(model);
             var sb = new StringBuilder();
             foreach (var f in model.Facts)
                 sb.AppendLine($"{f.Id} [{string.Join(",", f.SentenceIds)}] {f.Statement}");
@@ -119,6 +116,11 @@ namespace Texter.Logic.Refinement
                 Line($"specialization of {names.GetValueOrDefault(g.SuperEntityId, "?")}", g);
             return sb.ToString();
         }
+
+        /// <summary>Entity and relationship (aggregation) names by id: what mappings and specializations refer to.</summary>
+        private static Dictionary<string, string> NamesById(ConceptualModel model) =>
+            model.Entities.Select(e => (e.Id, e.Name)).Concat(model.Relationships.Select(r => (r.Id, r.Name)))
+                .GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First().Name);
 
         private static string Resource(string fileName)
         {

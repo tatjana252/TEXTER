@@ -8,6 +8,10 @@ using Attribute = Texter.Model.Conceptual.Attribute;
 
 namespace Texter.Logic.Extraction
 {
+    /// <param name="Sentences">Sentences S1, S2, ... the attribution refers to.</param>
+    /// <param name="Notes">Problems and ambiguities found by the pipeline.</param>
+    public record ExtractionResult(ConceptualModel Model, List<Sentence> Sentences, List<string> Notes);
+
     /// <summary>
     /// TEXTER step 1 in a single LLM call (fact-mediated): the requirements, split into sentences S1, S2, ..., go to
     /// the LLM, which first writes down the facts the text states (F1, F2, ..., each read from sentences) and then builds
@@ -15,31 +19,33 @@ namespace Texter.Logic.Extraction
     /// assumed; weak entities and aggregations also cite the facts behind that decision. The cited facts lead back to
     /// the sentences, which are highlighted in the text.
     /// </summary>
-    public class LlmConceptualModelExtractor : IConceptualModelExtractor
+    public class ConceptualModelExtractor(ILlmClient llm, ConfidenceClassifier classifier)
     {
         internal static readonly string SystemPrompt = Resource("pmer-extraction.system.md");
         private static readonly string Schema = Resource("pmer-extraction.schema.json");
         private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-        private readonly ILlmClient _llm;
-        private readonly ConfidenceClassifier _classifier;
-
-        public LlmConceptualModelExtractor(ILlmClient llm, ConfidenceClassifier classifier)
+        /// <summary>
+        /// Requirements -> attributed model. With <paramref name="runs"/> &gt; 1 the runs go in parallel (the time of one
+        /// run) and <see cref="ModelMerger"/> merges them by majority vote (self-consistency).
+        /// </summary>
+        public async Task<ExtractionResult> ExtractAsync(string requirements, int runs = 1, CancellationToken cancellationToken = default)
         {
-            _llm = llm;
-            _classifier = classifier;
+            if (runs <= 1) return await ExtractOnceAsync(requirements, cancellationToken);
+            var results = await Task.WhenAll(Enumerable.Range(0, runs).Select(_ => ExtractOnceAsync(requirements, cancellationToken)));
+            return ModelMerger.Merge(results);
         }
 
-        public async Task<ExtractionResult> ExtractAsync(string requirements, CancellationToken cancellationToken = default)
+        private async Task<ExtractionResult> ExtractOnceAsync(string requirements, CancellationToken cancellationToken)
         {
             var sentences = SentenceSplitter.Split(requirements);
             var userPrompt = "Verbal description:\n\n" + string.Join("\n", sentences.Select(s => $"[{s.Id}] {s.Text}"));
 
-            var answer = await _llm.CompleteJsonAsync(new LlmJsonRequest(SystemPrompt, userPrompt, "pmer_model", Schema), cancellationToken);
+            var answer = await llm.CompleteJsonAsync(new LlmJsonRequest(SystemPrompt, userPrompt, "pmer_model", Schema), cancellationToken);
             var raw = JsonSerializer.Deserialize<LlmPmerModel>(answer, Json)
                 ?? throw new LlmException("Could not parse the model answer.");
 
-            var mapper = new Mapper(sentences, _classifier);
+            var mapper = new Mapper(sentences, classifier);
             var model = mapper.Map(raw);
             return new ExtractionResult(model, sentences, raw.Notes.Concat(mapper.Problems).ToList());
         }

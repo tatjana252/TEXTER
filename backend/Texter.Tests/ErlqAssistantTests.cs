@@ -17,7 +17,7 @@ namespace Texter.Tests
 
         private static async Task<ErldModel> LibraryAsync()
         {
-            var extractor = new LlmConceptualModelExtractor(Llm(), new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
+            var extractor = new ConceptualModelExtractor(Llm(), new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
             var extracted = await extractor.ExtractAsync(await File.ReadAllTextAsync(Path.Combine(SamplesDir, "library-requirements.txt")));
             return ErldModelBuilder.Analyze(ErldGenerator.Generate(extracted.Model, "Library")).Model!;
         }

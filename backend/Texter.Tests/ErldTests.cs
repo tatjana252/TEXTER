@@ -16,7 +16,7 @@ namespace Texter.Tests
         private static async Task<ConceptualModel> SampleModelAsync()
         {
             var llm = new FakeLlmClient(Options.Create(new LlmOptions { FakeResponsesDir = Path.Combine(SamplesDir, "fake") }));
-            var extractor = new LlmConceptualModelExtractor(llm, new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
+            var extractor = new ConceptualModelExtractor(llm, new ConfidenceClassifier(Options.Create(new ConfidenceOptions())));
             var text = await File.ReadAllTextAsync(Path.Combine(SamplesDir, "library-requirements.txt"));
             return (await extractor.ExtractAsync(text)).Model;
         }
